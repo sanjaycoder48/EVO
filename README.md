@@ -1,319 +1,190 @@
 # EVO — Adaptive Learning Intelligence
 
-\<p align="center">   \<strong>Learn. Evolve. Become.\</strong> \</p>
+**Learn. Evolve. Become.**
 
-\<p align="center">   An AI-powered personalized learning platform that understands how students learn, identifies their knowledge gaps, and continuously adapts their learning experience. \</p>
+EVO is a student-first AI learning platform designed to understand where a learner is today, where they want to go, and how they can get there.
 
----
+## Why EVO?
 
-## 🚀 About EVO
+Access to information is not enough. Learners also need to understand their current abilities, identify gaps, choose meaningful goals, and decide what to do next. A static curriculum or a single AI-generated answer cannot fully address this evolving journey.
 
-EVO is an AI-powered learning platform designed to transform traditional learning into a personalized, adaptive, and intelligent experience.
+EVO aims to bridge the gap between a learner's current knowledge and desired capabilities through continuous, evidence-based personalization.
 
-Unlike traditional learning platforms that provide the same learning path to everyone, EVO aims to understand each student's individual knowledge, skills, learning progress, interests, and goals.
+Its purpose is not to replace teachers or independent thinking, but to help learners become more capable and autonomous.
 
-EVO builds a personalized intelligence profile for every student and uses it to deliver adaptive learning experiences.
+## Who EVO is for
 
-**Our vision:** Create an intelligent learning companion that understands the student, adapts to their growth, and helps them reach their full potential.
+- School students learning foundational concepts.
+- College students developing academic and professional skills.
+- Competitive examination aspirants preparing for specific goals.
+- Independent learners exploring new subjects and skills.
 
-## 🎯 Core Objectives
+One intelligence architecture supports different learning journeys without imposing a single curriculum.
 
-- Understand each student's existing knowledge and capabilities.
-- Identify strengths, weaknesses, and skill gaps.
-- Generate personalized learning roadmaps.
-- Adapt explanations and learning difficulty.
-- Track learning progress and performance.
-- Provide intelligent guidance and recommendations.
-- Continuously improve personalization through student interactions.
+## Core intelligence loop
 
-## ✨ Core Features
+| Stage | Responsibility |
+| --- | --- |
+| Understand | Gather educational context, interests, goals, preferences and constraints. |
+| Analyse | Identify current competencies, prerequisites, knowledge gaps and uncertainty. |
+| Process | Generate possible learning paths and candidate next actions. |
+| Evaluate | Compare options for relevance, readiness, difficulty and feasibility. |
+| Execute | Deliver lessons, practice, assessments or approved learning-plan updates. |
+| Adapt | Evaluate outcomes, update learner knowledge and revise future decisions. |
 
-### 1. Student Intelligence Profiling
+The loop repeats as new evidence becomes available. Students can review, correct or override recommendations.
 
-- Personalized student onboarding.
-- Educational background and skill assessment.
-- Learning goals and career interests.
-- Knowledge and competency mapping.
-- Dynamic student profiles.
+## Student intelligence model
 
-### 2. Adaptive AI Mentor
+EVO maintains a dynamic learner profile rather than relying solely on conversation history.
 
-- Personalized AI tutoring.
-- Context-aware conversations.
-- Adaptive explanations.
-- Concept clarification.
-- Practice questions and challenges.
-- Learning recommendations.
+- Educational background and current learning level.
+- Demonstrated knowledge and competencies.
+- Strengths, gaps and prerequisite relationships.
+- Short-term intent, long-term goals and interests.
+- Available time, resources and learning preferences.
+- Assessment evidence, progress and confidence in competency estimates.
 
-### 3. Personalized Learning Roadmaps
+Self-reported knowledge and demonstrated understanding are distinguished. Missing evidence is treated as uncertainty, not failure. Learning preferences are flexible, not fixed learning-style labels.
 
-- Goal-based learning paths.
-- Skill dependency mapping.
-- Topic-wise progression.
-- Adaptive difficulty.
-- Daily and weekly learning plans.
+## Intelligence engines
 
-### 4. Knowledge & Skill Assessment
+| Engine | Responsibility |
+| --- | --- |
+| Student Intelligence Engine | Maintain the structured, evolving learner model. |
+| Analytical Engine | Diagnose knowledge gaps and assess readiness using available evidence. |
+| Reasoning & Planning Engine | Generate and compare goal-oriented learning paths. |
+| Evaluation Engine | Assess candidate actions and learning outcomes against explicit criteria. |
+| Execution Engine | Coordinate tutoring, practice, retrieval and permitted learning actions. |
+| Adaptive Learning Engine | Use feedback to adjust explanations, difficulty and future plans. |
+| Memory Engine | Store and retrieve relevant, permission-scoped learning context. |
 
-- Initial knowledge assessment.
-- Topic-level understanding evaluation.
-- Skill-gap identification.
-- Quiz and practice generation.
-- Progress-based reassessment.
+The LLM supports reasoning and language generation; EVO owns its learner state, competency models, evaluation policies and workflows. Model providers should be replaceable without losing learning history.
 
-### 5. Learning Intelligence
+## Core capabilities
 
-- Learning progress tracking.
-- Strength and weakness analysis.
-- Knowledge retention tracking.
-- Personalized recommendations.
-- Performance insights.
+- **Adaptive AI Mentor:** Context-aware explanations, concept clarification and guided practice.
+- **Personalized Roadmaps:** Goal-driven paths with prerequisites and adjustable milestones.
+- **Knowledge Assessment:** Initial and ongoing assessments, quizzes and demonstrated skill evaluation.
+- **Learning Intelligence:** Progress, retention, readiness and knowledge-gap insights.
+- **Learning Memory:** Persistent, relevant context across learning sessions.
+- **Career & Project Guidance:** Optional, age-appropriate skill, project and career exploration.
+- **Next-action recommendations:** Explain why a particular step is useful and offer alternatives.
 
-### 6. AI-Powered Learning Memory
+## Memory architecture
 
-- Student profile memory.
-- Knowledge memory.
-- Learning history.
-- Interaction memory.
-- Goal and progress memory.
-- Context-aware memory retrieval.
+| Memory | Purpose |
+| --- | --- |
+| Profile | Educational context and preferences |
+| Knowledge | Competencies, evidence and knowledge gaps |
+| Learning | Topics studied and activities completed |
+| Progress | Assessment outcomes and milestones |
+| Interaction | Relevant conversation context |
+| Goal | Learning objectives and changing priorities |
 
-### 7. Career & Project Guidance
+Memory should support correction, deletion, data minimization and access isolation. Structured records are the source of truth; semantic retrieval supplements them.
 
-- Career path recommendations.
-- Technical skill recommendations.
-- Project suggestions.
-- Internship preparation.
-- Portfolio development guidance.
+## High-level architecture
 
----
-
-## 🧠 Intelligence Architecture
-
-EVO will use a custom-built student intelligence and agent architecture.
-
-The platform will not depend entirely on generic chatbot memory. It will maintain its own student profiles, learning records, memory systems, assessment results, and personalization logic.
-
-### Student Intelligence Engine
-
-Responsible for understanding each student's:
-
-- Existing knowledge.
-- Technical competencies.
-- Learning progress.
-- Interests and aspirations.
-- Knowledge gaps.
-- Learning preferences.
-
-### Adaptive Learning Engine
-
-Uses student intelligence to:
-
-- Adjust learning difficulty.
-- Recommend relevant topics.
-- Generate personalized roadmaps.
-- Identify areas requiring revision.
-- Adapt explanations to the student's current understanding.
-
-### AI Agent Engine
-
-Responsible for:
-
-- Understanding student requests.
-- Selecting appropriate tools.
-- Retrieving relevant student context.
-- Executing learning workflows.
-- Generating personalized responses.
-- Updating relevant learning records.
-
-### Memory Architecture
-
-EVO will maintain its own structured and semantic memory systems.
-
-| Memory Type        | Purpose                          |
-| ------------------ | -------------------------------- |
-| Profile Memory     | Student background and interests |
-| Knowledge Memory   | Known and developing skills      |
-| Learning Memory    | Topics studied and completed     |
-| Progress Memory    | Assessments and achievements     |
-| Interaction Memory | Conversation context             |
-| Goal Memory        | Learning and career objectives   |
-
----
-
-## 🏗️ Technology Stack
-
-### Frontend
-
-- React
-- TypeScript
-- Vite
-- Tailwind CSS
-- Lucide React
-
-### Backend
-
-- Python
-- FastAPI
-- Pydantic
-- SQLAlchemy
-- AsyncIO
-
-### Database & Storage
-
-- PostgreSQL
-- pgvector
-- Redis (planned)
-- File storage
-
-### AI & Machine Learning
-
-- Ollama
-- Gemma models
-- LLM APIs
-- LangGraph
-- Embeddings
-- Retrieval-Augmented Generation (RAG)
-- Custom agent orchestration
-
-### Development & Deployment
-
-- Git
-- GitHub
-- Docker
-- GitHub Actions
-- Cloud deployment
-
----
-
-## 🏛️ High-Level Architecture
-
-```text
-                    EVO PLATFORM
-                          |
-             +------------+------------+
-             |                         |
-        React Frontend             Student UI
-             |                         |
-             +------------+------------+
-                          |
-                    FastAPI Backend
-                          |
-              Authentication & APIs
-                          |
-              EVO Intelligence Layer
-                          |
-          +---------------+---------------+
-          |               |               |
-     Student Engine   Agent Engine    Memory Engine
-          |               |               |
-          +---------------+---------------+
-                          |
-                 Adaptive Learning Engine
-                          |
-          +---------------+---------------+
-          |               |               |
-       LLM Layer      RAG Engine      Tool Registry
-          |               |               |
-          +---------------+---------------+
-                          |
-               PostgreSQL + pgvector
-                          |
-              External AI Integrations
+```mermaid
+flowchart TD
+    UI[React Student Workspace] --> API[FastAPI / Authentication]
+    API --> O[Agent Orchestrator]
+    O --> S[Student Intelligence]
+    S --> A[Analysis]
+    A --> P[Reasoning and Planning]
+    P --> E[Evaluation]
+    E --> X[Execution]
+    X --> F[Outcome Feedback and Adaptation]
+    F --> S
+    S <--> M[Memory Engine]
+    M <--> DB[(PostgreSQL + pgvector)]
+    X --> T[Tool Registry / RAG / LLM Providers]
+    X --> UI
 ```
 
----
+The architecture describes the intended system, not an implemented runtime. Engines can initially be modules within a single backend rather than separate services.
 
-## 🔄 Student Adaptation Workflow
+## Example learning journey
 
-1. Student registers on EVO.
-2. EVO collects educational background, skills, and goals.
-3. An initial knowledge assessment is conducted.
-4. The Student Intelligence Engine creates an initial profile.
-5. EVO generates a personalized learning roadmap.
-6. The student interacts with the AI mentor and completes learning activities.
-7. EVO evaluates learning progress and updates relevant memory.
-8. The Adaptive Learning Engine adjusts future recommendations.
+A learner wants to study machine learning and already knows Java but has limited Python experience.
 
-This creates a continuous learning and personalization cycle.
+1. EVO asks about goals and assesses relevant prerequisites.
+2. It identifies transferable programming knowledge and areas requiring practice.
+3. It proposes a Python and mathematics learning path with manageable milestones.
+4. It evaluates the path against the learner's available time and readiness.
+5. It delivers explanations and practice, then checks understanding.
+6. It revises the next step based on demonstrated progress, uncertainty and student feedback.
 
----
+The learner remains in control of the goal and can change or reject the plan.
 
-## 🗺️ Development Roadmap
+## Product principles
+
+- Student-first, not chatbot-first.
+- Evidence-based personalization, not unsupported predictions.
+- Explainable recommendations and meaningful learner control.
+- Learning independence over AI dependence.
+- Minimal, accessible, distraction-free experience.
+- Privacy by design, age-appropriate safeguards and scoped permissions.
+- No high-stakes academic or career decisions made autonomously.
+- Treat retrieved documents and tool outputs as untrusted data; validate tool actions and require approval for consequential changes.
+
+## Planned technology stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, Lucide React |
+| Backend | Python, FastAPI, Pydantic, SQLAlchemy, AsyncIO |
+| Storage | PostgreSQL, pgvector, file storage; Redis planned |
+| AI | Ollama, Gemma, LLM APIs, embeddings, RAG |
+| Orchestration | Custom agent orchestration, LangGraph where useful |
+| Deployment | Git, GitHub, Docker, GitHub Actions, cloud deployment |
+
+Start with a modular monolith and introduce additional infrastructure only when justified.
+
+## Development roadmap
 
 ### Phase 1 — Foundation
-
-- [ ] Project architecture.
-- [ ] Python fundamentals.
-- [ ] FastAPI backend.
-- [ ] Database integration.
-- [ ] Authentication.
+- [ ] Project architecture and Python foundations.
+- [ ] FastAPI backend, database integration and authentication.
+- [ ] Student data permissions and basic frontend shell.
 
 ### Phase 2 — Student Intelligence
-
-- [ ] Student onboarding.
-- [ ] Student profile system.
-- [ ] Knowledge assessment.
-- [ ] Skill mapping.
-- [ ] Initial student memory.
+- [ ] Onboarding, learner profiles and goal management.
+- [ ] Initial knowledge assessment and competency mapping.
+- [ ] Evidence-backed learner state and initial memory.
 
 ### Phase 3 — AI Mentor
-
-- [ ] LLM integration.
-- [ ] Custom AI agent architecture.
-- [ ] Chat functionality.
-- [ ] Conversation persistence.
-- [ ] Streaming responses.
-- [ ] Tool calling.
+- [ ] Model integration and bounded agent orchestration.
+- [ ] Persistent chat, streaming and tool calling.
+- [ ] Context-aware tutoring and guided practice.
 
 ### Phase 4 — Adaptive Learning
-
-- [ ] Personalized learning roadmaps.
-- [ ] Learning progress tracking.
-- [ ] Knowledge-gap analysis.
-- [ ] Adaptive explanations.
-- [ ] Personalized recommendations.
+- [ ] Planning and next-action recommendation logic.
+- [ ] Personalized roadmaps and progress tracking.
+- [ ] Outcome evaluation, knowledge-gap analysis and adaptation.
 
 ### Phase 5 — Advanced Intelligence
-
-- [ ] Long-term memory.
-- [ ] RAG implementation.
-- [ ] Vector search.
-- [ ] Knowledge graph.
-- [ ] Advanced agent workflows.
+- [ ] Long-term memory, RAG and vector retrieval.
+- [ ] Knowledge graph and advanced agent workflows where justified.
+- [ ] Evaluate recommendation quality and learning outcomes.
 
 ### Phase 6 — Production
+- [ ] Testing, accessibility, optimization and security review.
+- [ ] Docker, deployment, monitoring and operational safeguards.
 
-- [ ] Testing and optimization.
-- [ ] Docker configuration.
-- [ ] Deployment.
-- [ ] Monitoring.
-- [ ] Security improvements.
+## Relationship with SAGE
 
----
+SAGE is a general-purpose personal AI operating system. EVO is an independent, specialized learning intelligence platform.
 
-## 🔗 Relationship with SAGE
+Both may share model integrations and reusable backend infrastructure, while retaining separate product experiences, learner memory and permissions.
 
-EVO is an independent student-focused application within the broader AI ecosystem.
+## Project status
 
-**SAGE:** A personal AI operating system designed for individuals across different professions and use cases.
+EVO is currently in the product definition and architecture stage. The repository documents the intended direction; implementation, testing and deployment are pending.
 
-**EVO:** An adaptive learning intelligence platform designed specifically around students and their educational growth.
+## Long-term vision
 
-Both products can share underlying AI infrastructure, model integrations, and reusable backend services while maintaining independent user experiences, product-specific memory, and permissions.
+Build an intelligence system that evolves alongside every learner, turning knowledge into understanding, understanding into capability, and capability into independent progress.
 
----
-
-## 🌱 Long-Term Vision
-
-EVO aims to move beyond traditional educational platforms.
-
-The long-term goal is to develop an intelligent learning environment that understands not only what students study, but also what they understand, where they struggle, how they progress, and what they should learn next.
-
-**EVO — Learn. Evolve. Become.**
-
----
-
-\<p align="center">
-&#x20; Built with curiosity, intelligence, and a vision for the future of learning.
-\</p>
+**EVO — Intelligence that evolves with you.**
