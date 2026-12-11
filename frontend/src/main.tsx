@@ -19,7 +19,7 @@ import "./styles.css";
 import { Agent } from "./workspace/Agent";
 import { ProfileForm } from "./workspace/ProfileForm";
 import { Study } from "./workspace/Study";
-import { CloudAccount } from "./workspace/CloudAccount";
+import { Access, Onboarding } from "./workspace/Access";
 import { useWorkspace, initial } from "./workspace/useWorkspace";
 const nav = [
   { name: "Overview", icon: LayoutGrid },
@@ -111,6 +111,10 @@ function App() {
       )}
     </>
   );
+  const [guest,setGuest]=useState(false);
+  const [onboarded,setOnboarded]=useState(false);
+  if(!connected&&!guest)return <Access busy={busy} error={error} login={login} onGuest={()=>setGuest(true)}/>;
+  if(connected&&!onboarded&&!state.level&&!state.goal)return <Onboarding busy={busy} error={error} onFinish={async(level,goal)=>{if(await setState(s=>({...s,level,goal})))setOnboarded(true)}} onSkip={()=>setOnboarded(true)}/>;
   return (
     <div className={`shell ${page==="Agent"?"agent-shell":"content-shell"}`}>
       <a className="skip" href="#main">
@@ -335,7 +339,7 @@ function App() {
           {page === "Profile" && <div className="profile-layout">
             <ProfileForm key={`${connected}:${state.name}:${state.level}:${state.subjects}:${state.language}:${state.pace}:${state.style}`} state={state} busy={busy} save={profile=>setState(s=>({...s,...profile}))}/>
             <section className="panel profile"><h2>Memory & privacy</h2><p>Review or clear your saved learning context. AI memory is not connected yet.</p><button className="secondary" onClick={()=>setPage("Memory")}>Manage context <ArrowRight size={16}/></button></section>
-            <CloudAccount {...{connected,busy,login,logout,refresh}} />
+            <section className="panel profile"><h2>Account</h2><p>{connected?"Cloud workspace":"Guest workspace"}</p>{connected?<><button className="secondary" disabled={busy} onClick={()=>void refresh()}>Refresh workspace</button><button className="secondary" disabled={busy} onClick={async()=>{await logout();setGuest(false);setOnboarded(false);setPage("Agent")}}>Sign out</button></>:<button className="secondary" onClick={()=>{setGuest(false);setPage("Agent")}}>Sign in</button>}</section>
           </div>}
           {page === "Memory" && (
             <section className="panel">

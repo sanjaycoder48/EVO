@@ -20,3 +20,5 @@ export async function readCloud(token:string):Promise<Workspace>{
 }
 
 export async function signOut(token:string){if(!token)return;const r=await fetch(auth+"/logout",{method:"POST",headers:{"apikey":key,"Authorization":"Bearer "+token}});if(!r.ok)throw new Error("Local session ended; remote sign-out could not be confirmed.")}
+
+export async function register(email:string,password:string):Promise<void>{const r=await fetch(auth+"/signup",{method:"POST",signal:AbortSignal.timeout(15000),headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({email,password})});if(!r.ok)throw new Error("Registration could not be completed. Check your details or try signing in.");}
