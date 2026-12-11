@@ -1,6 +1,6 @@
-import {useState,useRef,type SetStateAction} from "react";
+import {useState,useRef,useEffect,type SetStateAction} from "react";
 import {decode,initial,transition,type Workspace} from "./model";
-import {readCloud,request,signIn,signOut} from "./cloud";
+import {readCloud,request,signIn,signOut,takeOAuthToken} from "./cloud";
 export {initial};
 const key="evo.workspace.v1";
 function load(){try{return decode(JSON.parse(localStorage.getItem(key)||"null"))}catch{return initial}}
@@ -26,6 +26,7 @@ export function useWorkspace(){
  commit({...await readCloud(t),updates:next.updates});
  }catch(e){try{commit(await readCloud(t))}catch{/* retain last confirmed state */}throw e}
  })}
+ useEffect(()=>{const token=takeOAuthToken();if(token)void run(async()=>{const w=await readCloud(token);session.current=token;commit(w);setConnected(true)})},[]);
  async function login(email:string,password:string){await run(async()=>{const t=await signIn(email,password);const w=await readCloud(t);session.current=t;commit(w);setConnected(true)})}
  async function logout(){await run(async()=>{try{await signOut(session.current)}finally{session.current="";setConnected(false);commit(load())}})}
  async function refresh(){await run(async()=>{if(session.current)commit(await readCloud(session.current))})}
