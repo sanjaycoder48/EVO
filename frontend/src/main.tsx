@@ -2,6 +2,7 @@ import { useState, useEffect, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
   LayoutGrid,
+  Sparkles,
   BookOpen,
   Route,
   ListTodo,
@@ -15,6 +16,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import "./styles.css";
+import { Agent } from "./workspace/Agent";
 import { ProfileForm } from "./workspace/ProfileForm";
 import { Study, nextMove } from "./workspace/Study";
 import { CloudAccount } from "./workspace/CloudAccount";
@@ -27,10 +29,11 @@ const nav = [
   { name: "Memory", icon: Brain },
   { name: "Profile", icon: UserRound },
 ] as const;
-type Page = (typeof nav)[number]["name"];
+type Page = (typeof nav)[number]["name"] | "Agent";
+const primaryNav = [{name:"Agent",icon:Sparkles},{name:"Overview",icon:LayoutGrid},{name:"Profile",icon:UserRound}] as const;
 function App() {
   const { state, setState, error, busy, connected, login, logout, refresh } = useWorkspace();
-  const [page, setPage] = useState<Page>("Overview");
+  const [page, setPage] = useState<Page>("Agent");
   const [draft, setDraft] = useState("");
   const [goal, setGoal] = useState(state.goal);
   useEffect(() => setGoal(state.goal), [state.goal, connected]);
@@ -115,17 +118,17 @@ function App() {
       </a>
       <aside className="rail">
         <nav aria-label="Workspace">
-          {nav.map(({ name, icon: Icon }) => (
+          {primaryNav.map(({ name, icon: Icon }) => (
             <button
               key={name}
-              title={name}
-              aria-label={name}
-              aria-current={page === name ? "page" : undefined}
-              className={page === name ? "selected" : ""}
+              title={name==="Overview"?"Workspace":name}
+              aria-label={name==="Overview"?"Workspace":name}
+              aria-current={(page === name || (name==="Overview" && ["Learn","Path","Tasks"].includes(page)) || (name==="Profile" && page==="Memory")) ? "page" : undefined}
+              className={(page === name || (name==="Overview" && ["Learn","Path","Tasks"].includes(page)) || (name==="Profile" && page==="Memory")) ? "selected" : ""}
               onClick={() => setPage(name)}
             >
               <Icon size={19} />
-              <span>{name}</span>
+              <span>{name==="Overview"?"Workspace":name}</span>
             </button>
           ))}
         </nav>
@@ -154,13 +157,14 @@ function App() {
               ? state.name
                 ? "Welcome, " + state.name
                 : "Your learning workspace"
-              : page}
+              : page === "Overview" ? "Workspace" : page}
           </h1>
           <p className="subtitle">
             {page === "Overview"
               ? "A clearer direction for every step forward."
               : "Build your learning journey at your own pace."}
           </p>
+          {page === "Agent" && <Agent state={state} busy={busy} onNavigate={setPage} onTask={title=>setState(s=>({...s,tasks:[...s.tasks,{id:crypto.randomUUID(),title,done:false}]}))}/>}
           {page === "Overview" && (
             <>
               <div className="hubgrid">
@@ -375,6 +379,7 @@ function App() {
           {page === "Profile" && (
             <ProfileForm key={`${connected}:${state.name}:${state.level}`} state={state} busy={busy} save={(name,level)=>setState(s=>({...s,name,level}))}/>
           )}
+          {page === "Profile" && <button className="secondary" onClick={()=>setPage("Memory")}>Memory & privacy</button>}
           {page === "Profile" && <CloudAccount {...{connected,busy,login,logout,refresh}} />}
           {page === "Memory" && (
             <section className="panel">

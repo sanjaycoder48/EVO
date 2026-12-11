@@ -1,0 +1,10 @@
+import {useState} from "react";
+import {Orbit,ArrowRight} from "lucide-react";
+import type {Workspace} from "./model";
+import {nextMove} from "./Study";
+type Destination="Profile"|"Path"|"Tasks"|"Learn";
+export function Agent({state,busy,onNavigate,onTask}:{state:Workspace;busy:boolean;onNavigate:(p:Destination)=>void;onTask:(title:string)=>Promise<boolean>}){
+ const [topic,setTopic]=useState("");const [notice,setNotice]=useState("");
+ const destination:Destination=!state.level?"Profile":!state.goal?"Path":"Tasks";
+ return <div className="agentspace"><section className="panel agenthero"><Orbit size={48} strokeWidth={1}/><div className="eyebrow">EVO / STUDENT INTELLIGENCE</div><h2>{state.name?"What are we learning, "+state.name+"?":"What do you want to learn?"}</h2><p>Build your next step around your learning goal.</p><form className="inputrow" onSubmit={async e=>{e.preventDefault();if(!topic.trim())return;const ok=await onTask(("Study "+topic.trim()).slice(0,180));if(ok){setTopic("");setNotice("Study task added to your workspace.")}}}><input aria-label="Study topic" placeholder="Enter a topic to practise" maxLength={170} value={topic} onChange={e=>setTopic(e.target.value)}/><button className="primary" disabled={busy||!topic.trim()}>Plan study <ArrowRight size={16}/></button></form>{notice&&<p role="status">{notice}</p>}<small>Planning mode · AI conversation is not connected yet.</small></section><section className="panel"><div className="eyebrow">YOUR NEXT MOVE</div><h2>{nextMove(state)}</h2><p>Based on your profile, saved goal and unfinished tasks.</p><button className="secondary" onClick={()=>onNavigate(destination)}>Continue <ArrowRight size={16}/></button></section><div className="cards"><section className="panel"><h2>Learning direction</h2><p>{state.goal||"No goal set"}</p><button className="secondary" onClick={()=>onNavigate("Path")}>Manage goal</button></section><section className="panel"><h2>Study studio</h2><p>Recall, reflect and identify what to practise.</p><button className="secondary" onClick={()=>onNavigate("Learn")}>Open studio</button></section></div></div>
+}
