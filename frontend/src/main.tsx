@@ -157,7 +157,7 @@ function App() {
               ? state.name
                 ? "Welcome, " + state.name
                 : "Your learning workspace"
-              : page === "Overview" ? "Workspace" : page}
+              : page}
           </h1>
           <p className="subtitle">
             {page === "Overview"
