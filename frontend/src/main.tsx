@@ -32,7 +32,7 @@ const nav = [
 type Page = (typeof nav)[number]["name"] | "Agent";
 const primaryNav = [{name:"Overview",icon:LayoutGrid},{name:"Agent",icon:Sparkles},{name:"Profile",icon:UserRound}] as const;
 function App() {
-  const { state, setState, error, busy, connected, authReady, login, signup, logout, refresh } = useWorkspace();
+  const { state, setState, error, busy, connected, authReady, login, signup, logout, refresh, onboarded, finishOnboarding } = useWorkspace();
   const [page, setPage] = useState<Page>("Agent");
   const [draft, setDraft] = useState("");
   const [goal, setGoal] = useState(state.goal);
@@ -112,10 +112,9 @@ function App() {
     </>
   );
   const [guest,setGuest]=useState(false);
-  const [onboarded,setOnboarded]=useState(false);
   if(!authReady)return <main className="access-screen" role="status" aria-live="polite">Restoring your session…</main>;
   if(!connected&&!guest)return <Access busy={busy} error={error} login={login} createAccount={signup} onGuest={()=>setGuest(true)}/>;
-  if(connected&&!onboarded&&!state.level&&!state.goal)return <Onboarding busy={busy} error={error} onFinish={async(level,goal)=>{if(await setState(s=>({...s,level,goal})))setOnboarded(true)}} onSkip={()=>setOnboarded(true)}/>;
+  if(connected&&!onboarded&&!state.level&&!state.goal)return <Onboarding busy={busy} error={error} onFinish={async(level,goal)=>{if(await setState(s=>({...s,level,goal})))finishOnboarding()}} onSkip={()=>setOnboarded(true)}/>;
   return (
     <div className={`shell ${page==="Agent"?"agent-shell":"content-shell"}`}>
       <a className="skip" href="#main">
@@ -340,7 +339,7 @@ function App() {
           {page === "Profile" && <div className="profile-layout">
             <ProfileForm key={`${connected}:${state.name}:${state.level}:${state.subjects}:${state.language}:${state.pace}:${state.style}`} state={state} busy={busy} save={profile=>setState(s=>({...s,...profile}))}/>
             <section className="panel profile"><h2>Memory & privacy</h2><p>Review or clear your saved learning context. AI memory is not connected yet.</p><button className="secondary" onClick={()=>setPage("Memory")}>Manage context <ArrowRight size={16}/></button></section>
-            <section className="panel profile"><h2>Account</h2><p>{connected?"Cloud workspace":"Guest workspace"}</p>{connected?<><button className="secondary" disabled={busy} onClick={()=>void refresh()}>Refresh workspace</button><button className="secondary" disabled={busy} onClick={async()=>{await logout();setGuest(false);setOnboarded(false);setPage("Agent")}}>Sign out</button></>:<button className="secondary" onClick={()=>{setGuest(false);setPage("Agent")}}>Sign in</button>}</section>
+            <section className="panel profile"><h2>Account</h2><p>{connected?"Cloud workspace":"Guest workspace"}</p>{connected?<><button className="secondary" disabled={busy} onClick={()=>void refresh()}>Refresh workspace</button><button className="secondary" disabled={busy} onClick={async()=>{await logout();setGuest(false);setPage("Agent")}}>Sign out</button></>:<button className="secondary" onClick={()=>{setGuest(false);setPage("Agent")}}>Sign in</button>}</section>
           </div>}
           {page === "Memory" && (
             <section className="panel">

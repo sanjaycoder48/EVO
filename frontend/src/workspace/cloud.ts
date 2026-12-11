@@ -78,3 +78,8 @@ function oauth(provider:"google"|"azure"){
 }
 export function signInGoogle(){oauth("google")}
 export function signInMicrosoft(){oauth("azure")}
+
+// Store only an onboarding completion flag, scoped to the authenticated account.
+export function onboardingKey(token:string):string{try{const part=token.split(".")[1];if(!part)return "";const claims=JSON.parse(atob(part.replace(/-/g,"+").replace(/_/g,"/")));return typeof claims.sub==="string"?"evo.onboarding."+claims.sub:""}catch{return ""}}
+export function onboardingComplete(token:string):boolean{try{const k=onboardingKey(token);return !!k&&localStorage.getItem(k)==="1"}catch{return false}}
+export function markOnboardingComplete(token:string){try{const k=onboardingKey(token);if(k)localStorage.setItem(k,"1")}catch{/* Storage unavailable. */}}
