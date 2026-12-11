@@ -18,3 +18,5 @@ export async function readCloud(token:string):Promise<Workspace>{
   const data=await request(token,"/overview") as {profile:object;tasks:unknown};
   return decode({...data.profile,tasks:data.tasks,updates:[]});
 }
+
+export async function signOut(token:string){if(!token)return;const r=await fetch(auth+"/logout",{method:"POST",headers:{"apikey":key,"Authorization":"Bearer "+token}});if(!r.ok)throw new Error("Local session ended; remote sign-out could not be confirmed.")}

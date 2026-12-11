@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
   LayoutGrid,
@@ -15,6 +15,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import "./styles.css";
+import { Study, nextMove } from "./workspace/Study";
 import { CloudAccount } from "./workspace/CloudAccount";
 import { useWorkspace, initial } from "./workspace/useWorkspace";
 const nav = [
@@ -27,10 +28,11 @@ const nav = [
 ] as const;
 type Page = (typeof nav)[number]["name"];
 function App() {
-  const { state, setState, error } = useWorkspace();
+  const { state, setState, error, busy, connected, login, logout, refresh } = useWorkspace();
   const [page, setPage] = useState<Page>("Overview");
   const [draft, setDraft] = useState("");
   const [goal, setGoal] = useState(state.goal);
+  useEffect(() => setGoal(state.goal), [state.goal, connected]);
   const completed = state.tasks.filter((t) => t.done).length;
   const next = state.tasks.find((t) => !t.done);
   function add(e: FormEvent) {
@@ -57,7 +59,7 @@ function App() {
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
         />
-        <button className="primary" type="submit" disabled={!draft.trim()}>
+        <button className="primary" type="submit" disabled={busy || !draft.trim()}>
           <Plus size={17} /> Add
         </button>
       </form>
@@ -71,6 +73,7 @@ function App() {
                 <input
                   type="checkbox"
                   checked={t.done}
+                  disabled={busy}
                   onChange={() =>
                     setState((s) => ({
                       ...s,
@@ -85,6 +88,7 @@ function App() {
               <button
                 className="icon"
                 aria-label={"Delete " + t.title}
+                disabled={busy}
                 onClick={() =>
                   setState((s) => ({
                     ...s,
@@ -122,7 +126,7 @@ function App() {
           ))}
         </nav>
         <div className="railfoot">
-          <span className="statusdot" /> Local workspace
+          <span className="statusdot" /> {connected ? "Cloud workspace" : "Local workspace"}
         </div>
       </aside>
       <div className="body">
@@ -139,7 +143,7 @@ function App() {
             <UserRound size={19} />
           </button>
         </header>
-        <main id="main">
+        <main id="main" aria-busy={busy}>
           <div className="eyebrow">EVO / {page.toUpperCase()}</div>
           <h1>
             {page === "Overview"
@@ -178,7 +182,7 @@ function App() {
                     },
                     {
                       label: "Memory",
-                      value: "Local context",
+                      value: connected ? "Cloud context" : "Local context",
                       page: "Memory",
                       icon: Brain,
                     },
@@ -327,7 +331,7 @@ function App() {
                     <p>Continue your next task: {next.title}</p>
                   )}
                   <p>
-                    AI insights and schedule integrations are not connected.
+                    Next recommended action: {nextMove(state)}
                   </p>
                 </section>
               </div>
@@ -362,17 +366,7 @@ function App() {
             </section>
           )}
           {page === "Learn" && (
-            <section className="panel">
-              <BookOpen size={30} />
-              <h2>Learning studio</h2>
-              <p>
-                AI tutoring and assessments are not connected yet. Organise your
-                study sessions using your learning goal and tasks.
-              </p>
-              <button className="secondary" onClick={() => setPage("Tasks")}>
-                View study tasks <ArrowRight size={16} />
-              </button>
-            </section>
+            <Study state={state} onTask={(title)=>setState(s=>({...s,tasks:[...s.tasks,{id:crypto.randomUUID(),title,done:false}]}))}/>
           )}
           {page === "Profile" && (
             <section className="panel profile">
@@ -381,6 +375,7 @@ function App() {
                 Display name
                 <input
                   maxLength={60}
+                  disabled={busy}
                   value={state.name}
                   onChange={(e) =>
                     setState((s) => ({ ...s, name: e.target.value }))
@@ -391,6 +386,7 @@ function App() {
                 Learning level
                 <select
                   value={state.level}
+                  disabled={busy}
                   onChange={(e) =>
                     setState((s) => ({ ...s, level: e.target.value }))
                   }
@@ -403,25 +399,23 @@ function App() {
                 </select>
               </label>
               <p>
-                Changes are saved in this browser. Avoid entering sensitive
-                information.
+                {connected ? "Changes are saved to your account." : "Changes are saved in this browser."} Avoid entering sensitive information.
               </p>
             </section>
           )}
-          {page === "Profile" && <CloudAccount state={state} />}
+          {page === "Profile" && <CloudAccount {...{connected,busy,login,logout,refresh}} />}
           {page === "Memory" && (
             <section className="panel">
-              <h2>Local context</h2>
+              <h2>Workspace context</h2>
               <p>
-                Only your display name, learning level, goal and tasks are
-                stored on this device. No AI memory or cloud sync is connected.
+                {connected ? "Your profile, goal and tasks are stored in your cloud account." : "Your profile, goal and tasks are stored on this device."} AI memory is not enabled.
               </p>
               <button
                 className="secondary"
                 onClick={() => {
                   if (
                     window.confirm(
-                      "Clear all EVO workspace data on this device?",
+                      "Clear the current workspace profile, goal and tasks?",
                     )
                   ) {
                     setState(initial);
@@ -430,44 +424,28 @@ function App() {
                   }
                 }}
               >
-                Clear local workspace
+                Clear current workspace
               </button>
             </section>
           )}
           {error && <p role="alert">{error}</p>}
+          {busy && <p role="status">Saving or loading workspace…</p>}
         </main>
       </div>
       <aside className="context">
         <section className="contextcard">
           <div className="eyebrow">INTELLIGENCE / CORE</div>
-          <h2>Agent activity</h2>
+          <h2>Next recommended action</h2>
           <div className="offline">
-            <span className="statusdot" /> Not connected
+            <span className="statusdot" /> Rule-based guidance
           </div>
-          <p>Intelligence services will appear here when available.</p>
+          <p>{nextMove(state)}</p>
         </section>
-        <section className="contextcard">
-          <div className="eyebrow">COGNITIVE LOOP</div>
-          <ol className="pipeline">
-            {[
-              "Understand",
-              "Analyse",
-              "Process",
-              "Evaluate",
-              "Execute",
-              "Adapt",
-            ].map((x, i) => (
-              <li key={x}>
-                <span>{String(i + 1).padStart(2, "0")}</span>
-                {x}
-              </li>
-            ))}
-          </ol>
-        </section>
+        
         <section className="contextcard">
           <div className="eyebrow">YOUR CONTROL</div>
           <p>
-            <CircleCheck size={15} /> Local actions only
+            <CircleCheck size={15} /> {connected ? "Authenticated cloud actions" : "Local actions only"}
           </p>
           <p>No autonomous execution is enabled.</p>
           <button className="secondary" onClick={() => setPage("Memory")}>

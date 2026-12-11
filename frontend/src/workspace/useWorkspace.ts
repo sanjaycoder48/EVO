@@ -1,32 +1,33 @@
-import { useState, useEffect, useCallback, type SetStateAction } from "react";
-import { decode, initial, transition, type Workspace } from "./model";
-export { initial };
-const key = "evo.workspace.v1";
-function load(): Workspace {
-  try {
-    return decode(JSON.parse(localStorage.getItem(key) || "null") as unknown);
-  } catch {
-    return initial;
-  }
-}
-export function useWorkspace() {
-  const [state, write] = useState(load);
-  const [error, setError] = useState("");
-  const setState = useCallback((action: SetStateAction<Workspace>) => {
-    const at = new Date().toISOString();
-    write((old) =>
-      transition(old, typeof action === "function" ? action(old) : action, at),
-    );
-  }, []);
-  useEffect(() => {
-    try {
-      localStorage.setItem(key, JSON.stringify(state));
-      setError("");
-    } catch {
-      setError(
-        "Browser storage unavailable. Changes will last only for this session.",
-      );
-    }
-  }, [state]);
-  return { state, setState, error };
+import {useState,useRef,type SetStateAction} from "react";
+import {decode,initial,transition,type Workspace} from "./model";
+import {readCloud,request,signIn,signOut} from "./cloud";
+export {initial};
+const key="evo.workspace.v1";
+function load(){try{return decode(JSON.parse(localStorage.getItem(key)||"null"))}catch{return initial}}
+export function useWorkspace(){
+ const [state,write]=useState(load);
+ const current=useRef(state);
+ const session=useRef("");
+ const lock=useRef(false);
+ const [connected,setConnected]=useState(false);
+ const [busy,setBusy]=useState(false);
+ const [error,setError]=useState("");
+ function commit(w:Workspace){current.current=w;write(w)}
+ async function run(fn:()=>Promise<void>){if(lock.current)return;lock.current=true;setBusy(true);setError("");try{await fn()}catch(e){setError(e instanceof Error?e.message:"Request failed")}finally{lock.current=false;setBusy(false)}}
+ function setState(action:SetStateAction<Workspace>){void run(async()=>{
+ const old=current.current;
+ const next=transition(old,typeof action==="function"?action(old):action,new Date().toISOString());
+ if(!session.current){commit(next);try{localStorage.setItem(key,JSON.stringify(next))}catch{setError("Browser storage unavailable.")}return}
+ const t=session.current;
+ try{
+ if(old.name!==next.name||old.level!==next.level||old.goal!==next.goal)await request(t,"/students/me","PUT",{name:next.name,level:next.level,goal:next.goal});
+ for(const item of old.tasks){const n=next.tasks.find(x=>x.id===item.id);if(!n)await request(t,"/tasks/"+item.id,"DELETE");else if(n.done!==item.done)await request(t,"/tasks/"+item.id,"PATCH",{done:n.done})}
+ for(const item of next.tasks.filter(x=>!old.tasks.some(y=>y.id===x.id)))await request(t,"/tasks","POST",{title:item.title});
+ commit({...await readCloud(t),updates:next.updates});
+ }catch(e){try{commit(await readCloud(t))}catch{/* retain last confirmed state */}throw e}
+ })}
+ async function login(email:string,password:string){await run(async()=>{const t=await signIn(email,password);const w=await readCloud(t);session.current=t;commit(w);setConnected(true)})}
+ async function logout(){await run(async()=>{try{await signOut(session.current)}finally{session.current="";setConnected(false);commit(load())}})}
+ async function refresh(){await run(async()=>{if(session.current)commit(await readCloud(session.current))})}
+ return {state,setState,error,busy,connected,login,logout,refresh};
 }
