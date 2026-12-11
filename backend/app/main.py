@@ -5,6 +5,7 @@ import os
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
+from .workspace import router
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
@@ -29,7 +30,8 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="EVO API", version="0.1.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware,
     allow_origins=["https://sanjaycoder48.github.io", "http://localhost:5173"],
-    allow_methods=["GET"], allow_headers=["Content-Type"])
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"], allow_headers=["Content-Type", "Authorization"])
+app.include_router(router)
 
 @app.get("/health")
 async def health():
