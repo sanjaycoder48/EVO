@@ -18,7 +18,7 @@ import {
 import "./styles.css";
 import { Agent } from "./workspace/Agent";
 import { ProfileForm } from "./workspace/ProfileForm";
-import { Study, nextMove } from "./workspace/Study";
+import { Study } from "./workspace/Study";
 import { CloudAccount } from "./workspace/CloudAccount";
 import { useWorkspace, initial } from "./workspace/useWorkspace";
 const nav = [
@@ -112,7 +112,7 @@ function App() {
     </>
   );
   return (
-    <div className={`shell ${page==="Agent"?"agent-shell":""}`}>
+    <div className={`shell ${page==="Agent"?"agent-shell":"content-shell"}`}>
       <a className="skip" href="#main">
         Skip to content
       </a>
@@ -151,7 +151,7 @@ function App() {
           </button>
         </header>
         <main id="main" aria-busy={busy}>
-          {page !== "Agent" && <><div className="workspace-meta"><div className="eyebrow">EVO / {page.toUpperCase()}</div><span className="mode-label">{connected?"Cloud workspace":"Local workspace"}</span></div>
+          {page !== "Agent" && <><div className="workspace-meta"><div className="eyebrow">EVO / {page==="Overview"?"WORKSPACE":page.toUpperCase()}</div><span className="mode-label">{connected?"Cloud workspace":"Local workspace"}</span></div>
           <h1>
             {page === "Overview"
               ? state.name
@@ -162,7 +162,7 @@ function App() {
           <p className="subtitle">
             {page === "Overview"
               ? "A clearer direction for every step forward."
-              : "Build your learning journey at your own pace."}
+              : page==="Profile"?"Your learning context and account.":""}
           </p>
           </>}
           {page === "Agent" && <Agent state={state} busy={busy} onNavigate={setPage} onTask={title=>setState(s=>({...s,tasks:[...s.tasks,{id:crypto.randomUUID(),title,done:false}]}))}/>}
@@ -188,18 +188,6 @@ function App() {
                       value: state.tasks.length - completed + " pending",
                       page: "Tasks",
                       icon: ListTodo,
-                    },
-                    {
-                      label: "Memory",
-                      value: connected ? "Cloud context" : "Local context",
-                      page: "Memory",
-                      icon: Brain,
-                    },
-                    {
-                      label: "Learner",
-                      value: state.level || "Set level",
-                      page: "Profile",
-                      icon: UserRound,
                     },
                     {
                       label: "Progress",
@@ -309,40 +297,7 @@ function App() {
                     </p>
                   )}
                 </section>
-                <section className="panel">
-                  <div className="eyebrow">06 / ATTENTION CENTRE</div>
-                  <h2>Needs your attention</h2>
-                  {!state.level && (
-                    <button
-                      className="secondary"
-                      onClick={() => setPage("Profile")}
-                    >
-                      Complete profile <ArrowRight size={14} />
-                    </button>
-                  )}
-                  {!state.goal && (
-                    <button
-                      className="secondary"
-                      onClick={() => setPage("Path")}
-                    >
-                      Set learning goal <ArrowRight size={14} />
-                    </button>
-                  )}
-                  {!next && (
-                    <button
-                      className="secondary"
-                      onClick={() => setPage("Tasks")}
-                    >
-                      Plan next action <ArrowRight size={14} />
-                    </button>
-                  )}
-                  {state.level && state.goal && next && (
-                    <p>Continue your next task: {next.title}</p>
-                  )}
-                  <p>
-                    Next recommended action: {nextMove(state)}
-                  </p>
-                </section>
+
               </div>
             </>
           )}
@@ -377,11 +332,11 @@ function App() {
           {page === "Learn" && (
             <Study state={state} onTask={(title)=>setState(s=>({...s,tasks:[...s.tasks,{id:crypto.randomUUID(),title,done:false}]}))}/>
           )}
-          {page === "Profile" && (
+          {page === "Profile" && <div className="profile-layout">
             <ProfileForm key={`${connected}:${state.name}:${state.level}:${state.subjects}:${state.language}:${state.pace}:${state.style}`} state={state} busy={busy} save={profile=>setState(s=>({...s,...profile}))}/>
-          )}
-          {page === "Profile" && <button className="secondary" onClick={()=>setPage("Memory")}>Memory & privacy</button>}
-          {page === "Profile" && <CloudAccount {...{connected,busy,login,logout,refresh}} />}
+            <section className="panel profile"><h2>Memory & privacy</h2><p>Review or clear your saved learning context. AI memory is not connected yet.</p><button className="secondary" onClick={()=>setPage("Memory")}>Manage context <ArrowRight size={16}/></button></section>
+            <CloudAccount {...{connected,busy,login,logout,refresh}} />
+          </div>}
           {page === "Memory" && (
             <section className="panel">
               <h2>Workspace context</h2>
@@ -411,27 +366,7 @@ function App() {
           {busy && <p role="status">Saving or loading workspace…</p>}
         </main>
       </div>
-      {page !== "Agent" && <aside className="context">
-        <section className="contextcard">
-          <div className="eyebrow">INTELLIGENCE / CORE</div>
-          <h2>Next recommended action</h2>
-          <div className="offline">
-            <span className="statusdot" /> Rule-based guidance
-          </div>
-          <p>{nextMove(state)}</p>
-        </section>
-        
-        <section className="contextcard">
-          <div className="eyebrow">YOUR CONTROL</div>
-          <p>
-            <CircleCheck size={15} /> {connected ? "Authenticated cloud actions" : "Local actions only"}
-          </p>
-          <p>No autonomous execution is enabled.</p>
-          <button className="secondary" onClick={() => setPage("Memory")}>
-            Manage context
-          </button>
-        </section>
-      </aside>}
+
     </div>
   );
 }
