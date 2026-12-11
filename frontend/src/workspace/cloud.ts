@@ -67,7 +67,7 @@ export async function signOut(token:string):Promise<void>{
 }
 export async function register(email:string,password:string):Promise<string>{
  const r=await fetch(auth+"/signup?redirect_to="+encodeURIComponent(window.location.origin+window.location.pathname),{method:"POST",signal:AbortSignal.timeout(15000),headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({email,password})});
- if(!r.ok)throw new Error("Registration could not be completed. Check your details or try signing in.");
+ if(!r.ok){const body=await r.json().catch(()=>({}));const code=body.error_code||body.code||"";const messages:Record<string,string>={over_email_send_rate_limit:"Confirmation email limit reached. Please wait before trying again.",over_request_rate_limit:"Too many requests. Please try again later.",weak_password:"Choose a stronger password.",validation_failed:"Check your email address and password format.",signup_disabled:"Registration is currently disabled.",email_address_invalid:"Enter a valid email address."};throw new Error(messages[code]||(r.status===429?"Too many registration attempts. Please try again later.":"Registration failed ("+r.status+"). Please check your details or contact support."));}
  const data=await r.json();return data.access_token&&data.refresh_token?remember(data):"";
 }
 function oauth(provider:"google"|"azure"){
