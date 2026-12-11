@@ -114,7 +114,7 @@ function App() {
   const [guest,setGuest]=useState(false);
   if(!authReady)return <main className="access-screen" role="status" aria-live="polite">Restoring your session…</main>;
   if(!connected&&!guest)return <Access clearError={clearError} busy={busy} error={error} login={login} createAccount={signup} onGuest={()=>setGuest(true)}/>;
-  if(connected&&!onboarded&&!state.level&&!state.goal)return <Onboarding busy={busy} error={error} onFinish={async(level,goal)=>{if(await setState(s=>({...s,level,goal})))finishOnboarding()}} onSkip={()=>setOnboarded(true)}/>;
+  if(connected&&!onboarded&&!state.level&&!state.goal)return <Onboarding busy={busy} error={error} onFinish={async(level,goal)=>{if(await setState(s=>({...s,level,goal})))finishOnboarding()}} onSkip={()=>finishOnboarding()}/>;
   return (
     <div className={`shell ${page==="Agent"?"agent-shell":"content-shell"}`}>
       <a className="skip" href="#main">
