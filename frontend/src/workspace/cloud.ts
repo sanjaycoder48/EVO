@@ -25,3 +25,6 @@ export async function register(email:string,password:string):Promise<void>{const
 
 export function googleSignIn(){const redirect=window.location.origin+window.location.pathname;window.location.assign(auth+"/authorize?"+new URLSearchParams({provider:"google",redirect_to:redirect}).toString())}
 export function takeOAuthToken(){const params=new URLSearchParams(window.location.hash.slice(1));const token=params.get("access_token");if(token||params.has("error"))window.history.replaceState(null,"",window.location.pathname+window.location.search);return token||""}
+
+export function signInGoogle(){const redirect=window.location.origin+window.location.pathname;window.location.assign(auth+"/authorize?provider=google&redirect_to="+encodeURIComponent(redirect))}
+export function consumeOAuthToken():string{const params=new URLSearchParams(window.location.hash.slice(1));const token=params.get("access_token")||"";if(token||params.has("error"))window.history.replaceState(null,"",window.location.pathname+window.location.search);return token}
