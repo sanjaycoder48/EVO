@@ -42,5 +42,5 @@ export function useWorkspace(){
  async function signup(email:string,password:string):Promise<"connected"|"verify"|"failed">{let result:"connected"|"verify"="verify";const ok=await run(async()=>{const t=await register(email,password);if(t){const w=await readCloud(t);session.current=t;commit(w);setOnboarded(onboardingComplete(t));setConnected(true);result="connected"}});return ok?result:"failed"}
  async function logout(){await run(async()=>{try{await signOut(session.current)}finally{session.current="";setOnboarded(false);setConnected(false);commit(load())}})}
  async function refresh(){await run(async()=>{if(session.current)commit(await readCloud(session.current))})}
- return {state,setState,error,busy,connected,authReady,login,signup,logout,refresh,onboarded,finishOnboarding};
+ return {state,setState,error,clearError:()=>setError(""),busy,connected,authReady,login,signup,logout,refresh,onboarded,finishOnboarding};
 }

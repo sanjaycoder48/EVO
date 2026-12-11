@@ -8,7 +8,7 @@ type Session={accessToken:string;refreshToken:string;expiresAt:number};
 let memory:Session|null=null;
 function remember(tokens:Tokens):string{
  if(!tokens.access_token||!tokens.refresh_token)throw new Error("Incomplete authentication session.");
- memory={accessToken:tokens.access_token,refreshToken:tokens.refresh_token,expiresAt:Date.now()+Math.max(1,tokens.expires_in??3600)*1000};
+ memory={accessToken:tokens.access_token,refreshToken:tokens.refresh_token,expiresAt:Date.now()+Math.max(1,Number.isFinite(tokens.expires_in)?Number(tokens.expires_in):3600)*1000};
  try{sessionStorage.setItem(storageKey,JSON.stringify(memory))}catch{/* Browser storage can be disabled. */}
  return memory.accessToken;
 }
@@ -23,10 +23,12 @@ function existing():Session|null{
 function clearSession(){memory=null;try{sessionStorage.removeItem(storageKey)}catch{/* Storage disabled. */}}
 async function tokenRequest(grant:string,body:unknown):Promise<Tokens>{
  const r=await fetch(auth+"/token?grant_type="+grant,{method:"POST",signal:AbortSignal.timeout(15000),headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify(body)});
- if(!r.ok)throw new Error(r.status===400||r.status===401?"Invalid credentials or expired session. Please sign in again.":"Authentication service unavailable.");
+ if(!r.ok){const data=await r.json().catch(()=>({}));const code=data.error_code||data.code;if(code==="email_not_confirmed")throw new Error("Confirm your email before signing in.");if(r.status===429)throw new Error("Too many sign-in attempts. Try again later.");throw new Error(r.status===400||r.status===401?"Invalid credentials or expired session. Please sign in again.":"Authentication service unavailable.");}
  return r.json() as Promise<Tokens>;
 }
-async function renew():Promise<string>{
+let renewal:Promise<string>|null=null;
+function renew():Promise<string>{if(renewal)return renewal;renewal=renewOnce().finally(()=>{renewal=null});return renewal}
+async function renewOnce():Promise<string>{
  const session=existing();if(!session)throw new Error("Sign in to continue.");
  try{return remember(await tokenRequest("refresh_token",{refresh_token:session.refreshToken}))}catch(e){clearSession();throw e}
 }
