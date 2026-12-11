@@ -28,3 +28,5 @@ export function takeOAuthToken(){const params=new URLSearchParams(window.locatio
 
 export function signInGoogle(){const redirect=window.location.origin+window.location.pathname;window.location.assign(auth+"/authorize?provider=google&redirect_to="+encodeURIComponent(redirect))}
 export function consumeOAuthToken():string{const params=new URLSearchParams(window.location.hash.slice(1));const token=params.get("access_token")||"";if(token||params.has("error"))window.history.replaceState(null,"",window.location.pathname+window.location.search);return token}
+
+export function signInMicrosoft(){const redirect=window.location.origin+window.location.pathname;window.location.assign(auth+"/authorize?provider=azure&scopes=email&redirect_to="+encodeURIComponent(redirect))}
