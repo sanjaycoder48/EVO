@@ -7,6 +7,10 @@ class Profile(BaseModel):
     name: str = Field(default="", max_length=60)
     level: Literal["", "School", "College", "Independent learner", "Exam preparation"] = ""
     goal: str = Field(default="", max_length=240)
+    subjects: str = Field(default="", max_length=240)
+    language: str = Field(default="", max_length=40)
+    pace: str = Field(default="", max_length=40)
+    style: str = Field(default="", max_length=40)
 
 class TaskCreate(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)

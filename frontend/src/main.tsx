@@ -378,7 +378,7 @@ function App() {
             <Study state={state} onTask={(title)=>setState(s=>({...s,tasks:[...s.tasks,{id:crypto.randomUUID(),title,done:false}]}))}/>
           )}
           {page === "Profile" && (
-            <ProfileForm key={`${connected}:${state.name}:${state.level}`} state={state} busy={busy} save={(name,level)=>setState(s=>({...s,name,level}))}/>
+            <ProfileForm key={`${connected}:${state.name}:${state.level}:${state.subjects}:${state.language}:${state.pace}:${state.style}`} state={state} busy={busy} save={profile=>setState(s=>({...s,...profile}))}/>
           )}
           {page === "Profile" && <button className="secondary" onClick={()=>setPage("Memory")}>Memory & privacy</button>}
           {page === "Profile" && <CloudAccount {...{connected,busy,login,logout,refresh}} />}

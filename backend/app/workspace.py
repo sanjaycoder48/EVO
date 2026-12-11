@@ -15,14 +15,14 @@ async def connection(request: Request):
 
 @router.get("/students/me", response_model=Profile)
 async def profile(uid: UUID = Depends(learner_id), db=Depends(connection)):
-    row = (await db.execute(text("SELECT name, level, goal FROM evo_private.profiles WHERE user_id=:uid"), {"uid":uid})).mappings().first()
+    row = (await db.execute(text("SELECT name, level, goal, subjects, language, pace, style FROM evo_private.profiles WHERE user_id=:uid"), {"uid":uid})).mappings().first()
     return Profile(**row) if row else Profile()
 
 @router.put("/students/me", response_model=Profile)
 async def save_profile(body: Profile, uid: UUID = Depends(learner_id), db=Depends(connection)):
-    await db.execute(text("""INSERT INTO evo_private.profiles (user_id,name,level,goal)
-        VALUES (:uid,:name,:level,:goal) ON CONFLICT (user_id) DO UPDATE
-        SET name=EXCLUDED.name,level=EXCLUDED.level,goal=EXCLUDED.goal"""), {"uid":uid, **body.model_dump()})
+    await db.execute(text("""INSERT INTO evo_private.profiles (user_id,name,level,goal,subjects,language,pace,style)
+        VALUES (:uid,:name,:level,:goal,:subjects,:language,:pace,:style) ON CONFLICT (user_id) DO UPDATE
+        SET name=EXCLUDED.name,level=EXCLUDED.level,goal=EXCLUDED.goal,subjects=EXCLUDED.subjects,language=EXCLUDED.language,pace=EXCLUDED.pace,style=EXCLUDED.style"""), {"uid":uid, **body.model_dump()})
     return body
 
 async def read_tasks(db, uid):

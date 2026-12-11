@@ -20,7 +20,7 @@ export function useWorkspace(){
  if(!session.current){commit(next);try{localStorage.setItem(key,JSON.stringify(next))}catch{setError("Browser storage unavailable.")}return}
  const t=session.current;
  try{
- if(old.name!==next.name||old.level!==next.level||old.goal!==next.goal)await request(t,"/students/me","PUT",{name:next.name,level:next.level,goal:next.goal});
+ if(old.name!==next.name||old.level!==next.level||old.goal!==next.goal||old.subjects!==next.subjects||old.language!==next.language||old.pace!==next.pace||old.style!==next.style)await request(t,"/students/me","PUT",{name:next.name,level:next.level,goal:next.goal,subjects:next.subjects,language:next.language,pace:next.pace,style:next.style});
  for(const item of old.tasks){const n=next.tasks.find(x=>x.id===item.id);if(!n)await request(t,"/tasks/"+item.id,"DELETE");else if(n.done!==item.done)await request(t,"/tasks/"+item.id,"PATCH",{done:n.done})}
  for(const item of next.tasks.filter(x=>!old.tasks.some(y=>y.id===x.id)))await request(t,"/tasks","POST",{title:item.title});
  commit({...await readCloud(t),updates:next.updates});

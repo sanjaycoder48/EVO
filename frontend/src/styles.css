@@ -918,3 +918,5 @@ main {
 
 /* Center the agent on the viewport, independent of the floating dock. */
 .agent-shell{display:block;padding:76px 0 0;min-height:100dvh}.agent-shell .body{width:100%;min-width:0}.agent-shell main{width:100%;margin:0}.agent-shell .agent-chat{min-height:calc(100dvh - 76px);padding:24px 100px;place-items:center}.agent-shell .agent-welcome{margin:0 auto}@media(max-width:480px){.agent-shell{padding:64px 0 80px}.agent-shell .agent-chat{min-height:calc(100dvh - 144px);padding:16px}}
+
+.learner-heading{display:flex;align-items:center;gap:16px}.learner-heading h2,.learner-heading p{margin:0}.profile h3{font-size:14px;margin-top:20px}

@@ -11,6 +11,10 @@ export interface Workspace {
   name: string;
   level: string;
   goal: string;
+  subjects: string;
+  language: string;
+  pace: string;
+  style: string;
   tasks: Task[];
   updates: Activity[];
 }
@@ -18,6 +22,7 @@ export const initial: Workspace = {
   name: "",
   level: "",
   goal: "",
+  subjects: "", language: "", pace: "", style: "",
   tasks: [],
   updates: [],
 };
@@ -47,6 +52,10 @@ export function decode(v: unknown): Workspace {
     name: v.name,
     level: v.level,
     goal: v.goal,
+    subjects: typeof v.subjects === 'string' ? v.subjects : '',
+    language: typeof v.language === 'string' ? v.language : '',
+    pace: typeof v.pace === 'string' ? v.pace : '',
+    style: typeof v.style === 'string' ? v.style : '',
     tasks: v.tasks,
     updates: Array.isArray(v.updates)
       ? v.updates.filter(activity).slice(0, 30)
