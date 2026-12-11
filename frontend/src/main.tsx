@@ -32,7 +32,7 @@ const nav = [
 type Page = (typeof nav)[number]["name"] | "Agent";
 const primaryNav = [{name:"Overview",icon:LayoutGrid},{name:"Agent",icon:Sparkles},{name:"Profile",icon:UserRound}] as const;
 function App() {
-  const { state, setState, error, busy, connected, login, logout, refresh } = useWorkspace();
+  const { state, setState, error, busy, connected, authReady, login, logout, refresh } = useWorkspace();
   const [page, setPage] = useState<Page>("Agent");
   const [draft, setDraft] = useState("");
   const [goal, setGoal] = useState(state.goal);
@@ -113,6 +113,7 @@ function App() {
   );
   const [guest,setGuest]=useState(false);
   const [onboarded,setOnboarded]=useState(false);
+  if(!authReady)return <main className="access-screen" role="status" aria-live="polite">Restoring your session…</main>;
   if(!connected&&!guest)return <Access busy={busy} error={error} login={login} onGuest={()=>setGuest(true)}/>;
   if(connected&&!onboarded&&!state.level&&!state.goal)return <Onboarding busy={busy} error={error} onFinish={async(level,goal)=>{if(await setState(s=>({...s,level,goal})))setOnboarded(true)}} onSkip={()=>setOnboarded(true)}/>;
   return (
