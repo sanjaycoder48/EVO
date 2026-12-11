@@ -923,28 +923,3 @@ main {
 
 /* Unified page geometry and responsive spacing */
 .content-shell{display:block;padding:100px max(100px,calc((100vw - 1100px)/2)) 48px;min-height:100dvh}.content-shell main{width:100%;max-width:1000px;margin:auto;padding:0;display:grid;gap:16px}.content-shell main>h1,.content-shell main>.subtitle{margin:0}.content-shell main>.subtitle:empty{display:none}.content-shell .hero,.content-shell .cards,.content-shell .hubgrid,.content-shell .hubdetails{margin:0}.content-shell .hubgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.content-shell .hubdetails{grid-template-columns:1fr}.profile-layout{display:grid;gap:16px;max-width:760px;width:100%;margin:0 auto}.profile-layout .profile{margin:0;gap:12px}.profile-layout h2,.profile-layout p{margin:0}.profile-layout .secondary,.profile-layout .primary{justify-self:start}.profile-summary{display:grid;gap:0}.profile-summary>div{padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.profile-summary p{margin-top:4px;color:inherit}.agent-shell .agent-chat{min-height:calc(100dvh - 76px);padding:24px 100px}.agent-shortcuts{flex-wrap:wrap}.rail nav button{margin:0}.panel,.hero{overflow-wrap:anywhere}.inputrow button{flex-shrink:0}@media(max-width:800px){.content-shell{padding:96px 24px 100px 92px}.content-shell .hubgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.content-shell{padding:84px 16px 100px}.agent-shell .agent-chat{min-height:calc(100dvh - 144px);padding:16px}.rail nav{grid-template-columns:repeat(3,minmax(0,1fr))}.inputrow button{width:100%}.panel,.hero{padding:18px}.content-shell .hubgrid{gap:8px}}
-
-/* Modern visual system */
-:root{--surface:#141416;--line:#29292d;--accent:#d1cabe;--muted:#aaa9b0}
-body{background:#0b0b0d}
-header{background:#0b0b0df2;border-bottom:1px solid #222225;backdrop-filter:blur(16px)}
-.topbrand{letter-spacing:.08em;font-weight:600;gap:10px}.topbrand small{letter-spacing:.12em}
-.rail{background:#171719;border:1px solid #303034;box-shadow:0 8px 30px #0003;padding-block:8px}
-.rail nav{gap:5px}.rail nav .selected{background:#34332f;border-color:#555148;box-shadow:none}
-.rail nav button{transition:background .16s,color .16s}
-.hero,.panel,.hubtile{background:var(--surface);box-shadow:none;border-radius:16px}
-.hero{background:#171719;min-height:0}.heroart{opacity:.15}
-.hubtile{min-height:108px;align-content:start;gap:9px;transition:background .16s,border-color .16s}
-.hubtile:hover{background:#202023;border-color:#555158}
-.content-shell main{gap:20px}.content-shell .workspace-meta{margin-bottom:-12px}
-h1{font-weight:600;letter-spacing:-.045em}h2{font-weight:550}
-.primary,.secondary{min-height:40px;border-radius:10px;transition:background .16s,border-color .16s}
-.secondary{background:#1c1c1f;border-color:#303034}.secondary:hover:not(:disabled){background:#29292d;filter:none}
-.agent-welcome{width:min(100%,720px)}.agent-welcome h2{font-weight:500;letter-spacing:-.045em;margin:22px 0 30px}
-.agent-composer{background:#19191c;border-color:#343438;border-radius:24px;padding:16px;box-shadow:0 12px 40px #0002;transition:border-color .16s}
-.agent-composer:focus-within{border-color:#77736a}.agent-composer textarea{padding:6px 8px;outline:none}.agent-composer textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.agent-shortcuts .secondary{font-weight:400;min-height:34px;padding:7px 14px;color:var(--muted)}
-.learner-heading{gap:16px;padding-bottom:12px}.learner-heading>svg{box-sizing:content-box;padding:14px;border-radius:50%;background:#252528;color:var(--accent)}
-.profile-layout{max-width:100%;gap:16px}.profile-layout .panel{padding:24px}.profile-summary>div{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,2fr);align-items:baseline;gap:16px}.profile-summary p{margin:0}.profile-layout .profile h3{margin:12px 0 0}.profile-layout label{font-size:13px}
-@media(min-width:900px){.profile-layout{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}.profile-layout>form:first-child{grid-row:span 2}}
-@media(max-width:480px){.profile-summary>div{grid-template-columns:1fr;gap:4px}.profile-layout .panel{padding:18px}.agent-welcome h2{font-size:27px}.content-shell main{gap:14px}}
