@@ -112,7 +112,7 @@ function App() {
     </>
   );
   return (
-    <div className="shell">
+    <div className={`shell ${page==="Agent"?"agent-shell":""}`}>
       <a className="skip" href="#main">
         Skip to content
       </a>
@@ -151,7 +151,7 @@ function App() {
           </button>
         </header>
         <main id="main" aria-busy={busy}>
-          <div className="workspace-meta"><div className="eyebrow">EVO / {page.toUpperCase()}</div><span className="mode-label">{connected?"Cloud workspace":"Local workspace"}</span></div>
+          {page !== "Agent" && <><div className="workspace-meta"><div className="eyebrow">EVO / {page.toUpperCase()}</div><span className="mode-label">{connected?"Cloud workspace":"Local workspace"}</span></div>
           <h1>
             {page === "Overview"
               ? state.name
@@ -164,6 +164,7 @@ function App() {
               ? "A clearer direction for every step forward."
               : "Build your learning journey at your own pace."}
           </p>
+          </>}
           {page === "Agent" && <Agent state={state} busy={busy} onNavigate={setPage} onTask={title=>setState(s=>({...s,tasks:[...s.tasks,{id:crypto.randomUUID(),title,done:false}]}))}/>}
           {page === "Overview" && (
             <>
@@ -410,7 +411,7 @@ function App() {
           {busy && <p role="status">Saving or loading workspace…</p>}
         </main>
       </div>
-      <aside className="context">
+      {page !== "Agent" && <aside className="context">
         <section className="contextcard">
           <div className="eyebrow">INTELLIGENCE / CORE</div>
           <h2>Next recommended action</h2>
@@ -430,7 +431,7 @@ function App() {
             Manage context
           </button>
         </section>
-      </aside>
+      </aside>}
     </div>
   );
 }
