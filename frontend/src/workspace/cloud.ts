@@ -65,9 +65,10 @@ export async function signOut(token:string):Promise<void>{
  try{if(token){const t=await validToken(token);const r=await fetch(auth+"/logout",{method:"POST",signal:AbortSignal.timeout(15000),headers:{apikey:key,Authorization:"Bearer "+t}});if(!r.ok)throw new Error("Remote sign-out could not be confirmed.")}}
  finally{clearSession()}
 }
-export async function register(email:string,password:string):Promise<void>{
- const r=await fetch(auth+"/signup",{method:"POST",signal:AbortSignal.timeout(15000),headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({email,password})});
+export async function register(email:string,password:string):Promise<string>{
+ const r=await fetch(auth+"/signup?redirect_to="+encodeURIComponent(window.location.origin+window.location.pathname),{method:"POST",signal:AbortSignal.timeout(15000),headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({email,password})});
  if(!r.ok)throw new Error("Registration could not be completed. Check your details or try signing in.");
+ const data=await r.json();return data.access_token&&data.refresh_token?remember(data):"";
 }
 function oauth(provider:"google"|"azure"){
  const url=new URL(auth+"/authorize");url.searchParams.set("provider",provider);
