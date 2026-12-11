@@ -15,6 +15,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import "./styles.css";
+import { CloudAccount } from "./workspace/CloudAccount";
 import { useWorkspace, initial } from "./workspace/useWorkspace";
 const nav = [
   { name: "Overview", icon: LayoutGrid },
@@ -407,6 +408,7 @@ function App() {
               </p>
             </section>
           )}
+          {page === "Profile" && <CloudAccount state={state} />}
           {page === "Memory" && (
             <section className="panel">
               <h2>Local context</h2>
