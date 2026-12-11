@@ -13,8 +13,8 @@ export function useWorkspace(){
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
  function commit(w:Workspace){current.current=w;write(w)}
- async function run(fn:()=>Promise<void>){if(lock.current)return;lock.current=true;setBusy(true);setError("");try{await fn()}catch(e){setError(e instanceof Error?e.message:"Request failed")}finally{lock.current=false;setBusy(false)}}
- function setState(action:SetStateAction<Workspace>){void run(async()=>{
+ async function run(fn:()=>Promise<void>){if(lock.current)return false;lock.current=true;setBusy(true);setError("");try{await fn();return true}catch(e){setError(e instanceof Error?e.message:"Request failed");return false}finally{lock.current=false;setBusy(false)}}
+ function setState(action:SetStateAction<Workspace>){return run(async()=>{
  const old=current.current;
  const next=transition(old,typeof action==="function"?action(old):action,new Date().toISOString());
  if(!session.current){commit(next);try{localStorage.setItem(key,JSON.stringify(next))}catch{setError("Browser storage unavailable.")}return}

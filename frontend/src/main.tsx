@@ -15,6 +15,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import "./styles.css";
+import { ProfileForm } from "./workspace/ProfileForm";
 import { Study, nextMove } from "./workspace/Study";
 import { CloudAccount } from "./workspace/CloudAccount";
 import { useWorkspace, initial } from "./workspace/useWorkspace";
@@ -35,20 +36,22 @@ function App() {
   useEffect(() => setGoal(state.goal), [state.goal, connected]);
   const completed = state.tasks.filter((t) => t.done).length;
   const next = state.tasks.find((t) => !t.done);
-  function add(e: FormEvent) {
+  async function add(e: FormEvent) {
     e.preventDefault();
     const title = draft.trim();
     if (!title) return;
-    setState((s) => ({
+    const saved = await setState((s) => ({
       ...s,
       tasks: [...s.tasks, { id: crypto.randomUUID(), title, done: false }],
     }));
-    setDraft("");
+    if (saved) setDraft("");
   }
   function saveGoal(e: FormEvent) {
     e.preventDefault();
     setState((s) => ({ ...s, goal: goal.trim() }));
   }
+  const [filter, setFilter] = useState<"all"|"pending"|"done">("all");
+  const visibleTasks = state.tasks.filter(t=>filter==="all" || (filter==="done" ? t.done : !t.done));
   const taskList = (
     <>
       <form className="inputrow" onSubmit={add}>
@@ -63,11 +66,12 @@ function App() {
           <Plus size={17} /> Add
         </button>
       </form>
-      {state.tasks.length === 0 ? (
-        <p className="empty">No tasks yet. Start with one manageable action.</p>
+      <div className="filterbar" aria-label="Filter tasks">{(["all","pending","done"] as const).map(f=><button key={f} className="secondary" aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f==="all"?"All":f==="pending"?"Pending":"Completed"}</button>)}</div>
+      {visibleTasks.length === 0 ? (
+        <p className="empty">No tasks in this view.</p>
       ) : (
         <ul className="tasks">
-          {state.tasks.map((t) => (
+          {visibleTasks.map((t) => (
             <li key={t.id}>
               <label>
                 <input
@@ -144,7 +148,7 @@ function App() {
           </button>
         </header>
         <main id="main" aria-busy={busy}>
-          <div className="eyebrow">EVO / {page.toUpperCase()}</div>
+          <div className="workspace-meta"><div className="eyebrow">EVO / {page.toUpperCase()}</div><span className="mode-label">{connected?"Cloud workspace":"Local workspace"}</span></div>
           <h1>
             {page === "Overview"
               ? state.name
@@ -227,7 +231,7 @@ function App() {
                     value={goal}
                     onChange={(e) => setGoal(e.target.value)}
                   />
-                  <button className="primary" type="submit">
+                  <button className="primary" type="submit" disabled={busy}>
                     Save goal <ArrowUpRight size={16} />
                   </button>
                 </form>
@@ -354,7 +358,7 @@ function App() {
                   maxLength={240}
                   onChange={(e) => setGoal(e.target.value)}
                 />
-                <button className="primary">Save goal</button>
+                <button className="primary" disabled={busy}>Save goal</button>
               </form>
               <p>
                 Adaptive roadmaps are not connected yet. Use your action queue
@@ -369,39 +373,7 @@ function App() {
             <Study state={state} onTask={(title)=>setState(s=>({...s,tasks:[...s.tasks,{id:crypto.randomUUID(),title,done:false}]}))}/>
           )}
           {page === "Profile" && (
-            <section className="panel profile">
-              <h2>Learner profile</h2>
-              <label>
-                Display name
-                <input
-                  maxLength={60}
-                  disabled={busy}
-                  value={state.name}
-                  onChange={(e) =>
-                    setState((s) => ({ ...s, name: e.target.value }))
-                  }
-                />
-              </label>
-              <label>
-                Learning level
-                <select
-                  value={state.level}
-                  disabled={busy}
-                  onChange={(e) =>
-                    setState((s) => ({ ...s, level: e.target.value }))
-                  }
-                >
-                  <option value="">Select level</option>
-                  <option>School</option>
-                  <option>College</option>
-                  <option>Independent learner</option>
-                  <option>Exam preparation</option>
-                </select>
-              </label>
-              <p>
-                {connected ? "Changes are saved to your account." : "Changes are saved in this browser."} Avoid entering sensitive information.
-              </p>
-            </section>
+            <ProfileForm key={`${connected}:${state.name}:${state.level}`} state={state} busy={busy} save={(name,level)=>setState(s=>({...s,name,level}))}/>
           )}
           {page === "Profile" && <CloudAccount {...{connected,busy,login,logout,refresh}} />}
           {page === "Memory" && (
@@ -412,6 +384,7 @@ function App() {
               </p>
               <button
                 className="secondary"
+                disabled={busy}
                 onClick={() => {
                   if (
                     window.confirm(
@@ -428,7 +401,7 @@ function App() {
               </button>
             </section>
           )}
-          {error && <p role="alert">{error}</p>}
+          {error && <p className="notice" role="alert">{error}</p>}
           {busy && <p role="status">Saving or loading workspace…</p>}
         </main>
       </div>

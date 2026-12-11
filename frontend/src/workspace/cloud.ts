@@ -3,14 +3,14 @@ const auth = "https://hxyqdamzhuenzpzgjoza.supabase.co/auth/v1";
 const api = "https://evo-bbm9.onrender.com/api/v1";
 const key = "sb_publishable_3WXxc6WeMF7IsBhdv_1SNA__ruriRLo";
 export async function signIn(email: string, password: string): Promise<string> {
-  const r = await fetch(auth + "/token?grant_type=password", {method:"POST", headers:{"apikey":key,"Content-Type":"application/json"},body:JSON.stringify({email,password})});
+  const r = await fetch(auth + "/token?grant_type=password", {signal:AbortSignal.timeout(15000),method:"POST", headers:{"apikey":key,"Content-Type":"application/json"},body:JSON.stringify({email,password})});
   if (!r.ok) throw new Error("Sign-in failed. Check your account and credentials.");
   const data = await r.json();
   if (typeof data.access_token !== "string") throw new Error("Invalid session");
   return data.access_token;
 }
 export async function request(token:string,path:string,method="GET",body?:unknown):Promise<unknown>{
-  const r=await fetch(api+path,{method,headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},...(body===undefined?{}:{body:JSON.stringify(body)})});
+  const r=await fetch(api+path,{signal:AbortSignal.timeout(90000),method,headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},...(body===undefined?{}:{body:JSON.stringify(body)})});
   if(!r.ok) throw new Error("Cloud request failed ("+r.status+"). Sign in again if your session expired.");
   return r.status===204?null:r.json();
 }
