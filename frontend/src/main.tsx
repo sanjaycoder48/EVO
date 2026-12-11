@@ -30,7 +30,7 @@ const nav = [
   { name: "Profile", icon: UserRound },
 ] as const;
 type Page = (typeof nav)[number]["name"] | "Agent";
-const primaryNav = [{name:"Agent",icon:Sparkles},{name:"Overview",icon:LayoutGrid},{name:"Profile",icon:UserRound}] as const;
+const primaryNav = [{name:"Overview",icon:LayoutGrid},{name:"Agent",icon:Sparkles},{name:"Profile",icon:UserRound}] as const;
 function App() {
   const { state, setState, error, busy, connected, login, logout, refresh } = useWorkspace();
   const [page, setPage] = useState<Page>("Agent");
