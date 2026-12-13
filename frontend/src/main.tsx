@@ -111,7 +111,8 @@ function App() {
       )}
     </>
   );
-  const [guest,setGuest]=useState(false);
+  const [guest,setGuestState]=useState(()=>{try{return sessionStorage.getItem("evo.demo")==="1"}catch{return false}});
+  function setGuest(value:boolean){setGuestState(value);try{if(value)sessionStorage.setItem("evo.demo","1");else sessionStorage.removeItem("evo.demo")}catch{/* storage unavailable */}}
   if(!authReady)return <main className="access-screen" role="status" aria-live="polite">Restoring your session…</main>;
   if(!connected&&!guest)return <Access clearError={clearError} busy={busy} error={error} login={login} createAccount={signup} onGuest={()=>setGuest(true)}/>;
   if(connected&&!onboarded&&!state.level&&!state.goal)return <Onboarding busy={busy} error={error} onFinish={async(level,goal)=>{if(await setState(s=>({...s,level,goal})))finishOnboarding()}} onSkip={()=>finishOnboarding()}/>;
@@ -334,7 +335,7 @@ function App() {
             </section>
           )}
           {page === "Learn" && (
-            <Study state={state} onTask={(title)=>setState(s=>({...s,tasks:[...s.tasks,{id:crypto.randomUUID(),title,done:false}]}))}/>
+            <Study state={state} busy={busy} onTask={(title)=>setState(s=>({...s,tasks:[...s.tasks,{id:crypto.randomUUID(),title,done:false}]}))}/>
           )}
           {page === "Profile" && <div className="profile-layout">
             <ProfileForm key={`${connected}:${state.name}:${state.level}:${state.subjects}:${state.language}:${state.pace}:${state.style}`} state={state} busy={busy} save={profile=>setState(s=>({...s,...profile}))}/>

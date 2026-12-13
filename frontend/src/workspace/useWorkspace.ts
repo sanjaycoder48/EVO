@@ -16,11 +16,11 @@ export function useWorkspace(){
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
  function commit(w:Workspace){current.current=w;write(w)}
- async function run(fn:()=>Promise<void>){if(lock.current)return false;lock.current=true;setBusy(true);setError("");try{await fn();return true}catch(e){setError(e instanceof Error?e.message:"Request failed");return false}finally{lock.current=false;setBusy(false)}}
+ async function run(fn:()=>Promise<void>){if(lock.current){setError("Another operation is in progress. Please try again when it finishes.");return false;}lock.current=true;setBusy(true);setError("");try{await fn();return true}catch(e){setError(e instanceof Error?e.message:"Request failed");return false}finally{lock.current=false;setBusy(false)}}
  function setState(action:SetStateAction<Workspace>){return run(async()=>{
  const old=current.current;
  const next=transition(old,typeof action==="function"?action(old):action,new Date().toISOString());
- if(!session.current){commit(next);try{localStorage.setItem(key,JSON.stringify(next))}catch{setError("Browser storage unavailable.")}return}
+ if(!session.current){try{localStorage.setItem(key,JSON.stringify(next))}catch{throw new Error("Browser storage unavailable. Changes were not saved.")}commit(next);return}
  const t=session.current;
  try{
  if(old.name!==next.name||old.level!==next.level||old.goal!==next.goal||old.subjects!==next.subjects||old.language!==next.language||old.pace!==next.pace||old.style!==next.style)await request(t,"/students/me","PUT",{name:next.name,level:next.level,goal:next.goal,subjects:next.subjects,language:next.language,pace:next.pace,style:next.style});

@@ -181,7 +181,7 @@ Both may share model integrations and reusable backend infrastructure, while ret
 
 ## Project status
 
-EVO is currently in the product definition and architecture stage. The repository documents the intended direction; implementation, testing and deployment are pending.
+EVO is in pre-alpha. The React workspace, local demo, FastAPI profile/task API and PostgreSQL schema are implemented. GitHub Pages deployment is active. Cloud authentication requires end-to-end validation. The Agent currently creates study tasks; model integration, adaptive learning, persistent conversations and intelligent memory remain planned.
 
 ## Long-term vision
 
