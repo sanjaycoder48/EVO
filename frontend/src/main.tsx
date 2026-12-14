@@ -16,6 +16,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import "./styles.css";
+import { AndroidUpdate } from "./workspace/AndroidUpdate";
 import { Agent } from "./workspace/Agent";
 import { ProfileForm } from "./workspace/ProfileForm";
 import { Study } from "./workspace/Study";
@@ -375,4 +376,4 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(<><App /><AndroidUpdate /></>);
