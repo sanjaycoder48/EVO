@@ -1,0 +1,2 @@
+# Android testing build
+Run Build EVO Android APK in GitHub Actions and download EVO-Android from a successful run. Extract app-debug.apk. This is a debug build for personal testing, not a production release. Cloud API CORS, OAuth deep links, keyboard layout, device compatibility and release signing require validation. Do not disable device security protections. The local demo is the initial test target.
