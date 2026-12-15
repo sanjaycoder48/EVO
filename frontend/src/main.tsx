@@ -163,7 +163,7 @@ function App() {
               : page==="Profile"?"Your learning context and account.":""}
           </p>
           </>}
-          {page === "Agent" && <Agent state={state} busy={busy} onNavigate={setPage} onPlan={(goal,titles)=>setState(s=>({...s,goal,tasks:[...s.tasks,...titles.filter(title=>!s.tasks.some(t=>t.title===title)).map(title=>({id:crypto.randomUUID(),title,done:false}))]}))}/>}
+          {page === "Agent" && <Agent key={connected?"cloud":"demo"} local={!connected} state={state} busy={busy} onNavigate={setPage} onPlan={(goal,titles)=>setState(s=>({...s,goal,tasks:[...s.tasks,...titles.filter(title=>!s.tasks.some(t=>t.title===title)).map(title=>({id:crypto.randomUUID(),title,done:false}))]}))}/>}
           {page === "Overview" && (
             <>
               <div className="hubgrid">
@@ -171,13 +171,13 @@ function App() {
                   [
                     {
                       label: "Learning",
-                      value: "Open studio",
-                      page: "Learn",
+                      value: state.goal || "Start with EVO",
+                      page: "Agent",
                       icon: BookOpen,
                     },
                     {
                       label: "Roadmap",
-                      value: state.goal ? "Goal set" : "Set a goal",
+                      value: state.goal ? "Goal set" : "Plan with EVO",
                       page: "Path",
                       icon: Route,
                     },
@@ -189,7 +189,7 @@ function App() {
                     },
                     {
                       label: "Learning context",
-                      value: state.subjects ? "Review subjects" : "Set subjects",
+                      value: state.subjects ? "Review subjects" : "Not yet provided",
                       page: "Profile",
                       icon: UserRound,
                     },
