@@ -1,4 +1,4 @@
-import { useState, useEffect, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
   LayoutGrid,
@@ -37,8 +37,7 @@ function App() {
   const { state, setState, error, clearError, busy, connected, authReady, login, signup, logout, refresh, onboarded, finishOnboarding } = useWorkspace();
   const [page, setPage] = useState<Page>("Agent");
   const [draft, setDraft] = useState("");
-  const [goal, setGoal] = useState(state.goal);
-  useEffect(() => setGoal(state.goal), [state.goal, connected]);
+
   const completed = state.tasks.filter((t) => t.done).length;
   const next = state.tasks.find((t) => !t.done);
   async function add(e: FormEvent) {
@@ -51,10 +50,7 @@ function App() {
     }));
     if (saved) setDraft("");
   }
-  function saveGoal(e: FormEvent) {
-    e.preventDefault();
-    setState((s) => ({ ...s, goal: goal.trim() }));
-  }
+
   const [filter, setFilter] = useState<"all"|"pending"|"done">("all");
   const visibleTasks = state.tasks.filter(t=>filter==="all" || (filter==="done" ? t.done : !t.done));
   const taskList = (
@@ -167,7 +163,7 @@ function App() {
               : page==="Profile"?"Your learning context and account.":""}
           </p>
           </>}
-          {page === "Agent" && <Agent state={state} busy={busy} onNavigate={setPage} onTask={title=>setState(s=>({...s,tasks:[...s.tasks,{id:crypto.randomUUID(),title,done:false}]}))}/>}
+          {page === "Agent" && <Agent state={state} busy={busy} onNavigate={setPage} onPlan={(goal,titles)=>setState(s=>({...s,goal,tasks:[...s.tasks,...titles.filter(title=>!s.tasks.some(t=>t.title===title)).map(title=>({id:crypto.randomUUID(),title,done:false}))]}))}/>}
           {page === "Overview" && (
             <>
               <div className="hubgrid">
@@ -218,18 +214,7 @@ function App() {
                 <div className="eyebrow">01 / YOUR DIRECTION</div>
                 <h2>What will you become next?</h2>
                 <p>Set a goal. Make the next step meaningful.</p>
-                <form className="inputrow" onSubmit={saveGoal}>
-                  <input
-                    aria-label="Learning goal"
-                    placeholder="What do you want to learn?"
-                    maxLength={240}
-                    value={goal}
-                    onChange={(e) => setGoal(e.target.value)}
-                  />
-                  <button className="primary" type="submit" disabled={busy}>
-                    Save goal <ArrowUpRight size={16} />
-                  </button>
-                </form>
+                <button className="primary" onClick={()=>setPage("Agent")}>Plan with EVO <ArrowUpRight size={16}/></button>
                 {state.goal && (
                   <p className="saved">Current goal: {state.goal}</p>
                 )}
@@ -277,9 +262,9 @@ function App() {
               <section className="panel">
                 <div className="eyebrow">04 / ACTION QUEUE</div>
                 <h2>Your next steps</h2>
-                {taskList}
+                {state.tasks.filter(t=>!t.done).slice(0,5).map(t=><p key={t.id}>{t.title}</p>)}<button className="secondary" onClick={()=>setPage("Agent")}>Plan next steps with EVO</button>
               </section>
-              {!connected && <LearningLibrary compact onOpen={()=>setPage("Learn")}/>}
+              
               <div className="hubdetails">
                 <section className="panel">
                   <div className="eyebrow">05 / RECENT UPDATES</div>
@@ -315,15 +300,7 @@ function App() {
             <section className="panel">
               <h2>Learning direction</h2>
               <p>{state.goal || "No goal set yet."}</p>
-              <form className="inputrow" onSubmit={saveGoal}>
-                <input
-                  aria-label="Learning goal"
-                  value={goal}
-                  maxLength={240}
-                  onChange={(e) => setGoal(e.target.value)}
-                />
-                <button className="primary" disabled={busy}>Save goal</button>
-              </form>
+              <button className="primary" onClick={()=>setPage("Agent")}>Plan with EVO <ArrowUpRight size={16}/></button>
               <p>
                 Your saved tasks form the steps towards your learning goal.
               </p>
@@ -359,7 +336,7 @@ function App() {
                       "Clear the current workspace profile, goal and tasks?",
                     )
                   ) {
-                    if(await setState(initial)){setGoal("");setDraft("");}
+                    if(await setState(initial)){setDraft("");}
                   }
                 }}
               >
