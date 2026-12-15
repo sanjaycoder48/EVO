@@ -97,12 +97,7 @@ function App() {
                 className="icon"
                 aria-label={"Delete " + t.title}
                 disabled={busy}
-                onClick={() =>
-                  setState((s) => ({
-                    ...s,
-                    tasks: s.tasks.filter((x) => x.id !== t.id),
-                  }))
-                }
+                onClick={() => {if(window.confirm("Delete this learning task?")) void setState(s=>({...s,tasks:s.tasks.filter(x=>x.id!==t.id)}));}}
               >
                 <Trash2 size={16} />
               </button>
@@ -196,10 +191,10 @@ function App() {
                       icon: ListTodo,
                     },
                     {
-                      label: "Progress",
-                      value: completed + " completed",
-                      page: "Tasks",
-                      icon: CircleCheck,
+                      label: "Learning context",
+                      value: state.subjects ? "Review subjects" : "Set subjects",
+                      page: "Profile",
+                      icon: UserRound,
                     },
                   ] as const
                 ).map(({ label, value, page: target, icon: Icon }) => (
@@ -255,6 +250,7 @@ function App() {
                         ? "Add a small action you can complete."
                         : "Start by saving a learning goal above."}
                   </p>
+                  {next && <button className="primary" disabled={busy} onClick={()=>void setState(s=>({...s,tasks:s.tasks.map(t=>t.id===next.id?{...t,done:true}:t)}))}>Mark complete <CircleCheck size={16}/></button>}
                   <button
                     className="secondary"
                     onClick={() => setPage("Tasks")}
@@ -327,9 +323,9 @@ function App() {
                 <button className="primary" disabled={busy}>Save goal</button>
               </form>
               <p>
-                Adaptive roadmaps are not connected yet. Use your action queue
-                to plan milestones.
+                Your saved tasks form the steps towards your learning goal.
               </p>
+              {state.tasks.length>0 && <ol>{state.tasks.map(t=><li key={t.id}><span className={t.done?"finished":""}>{t.title}</span> — {t.done?"Completed":"Pending"}</li>)}</ol>}
               <button className="secondary" onClick={() => setPage("Tasks")}>
                 Manage steps <ArrowRight size={16} />
               </button>
@@ -349,18 +345,17 @@ function App() {
               <p>
                 {connected ? "Your profile, goal and tasks are stored in your cloud account." : "Your profile, goal and tasks are stored on this device."} AI memory is not enabled.
               </p>
+              <button className="secondary" disabled={busy} onClick={()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="evo-workspace.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}>Export workspace</button>
               <button
                 className="secondary"
                 disabled={busy}
-                onClick={() => {
+                onClick={async () => {
                   if (
                     window.confirm(
                       "Clear the current workspace profile, goal and tasks?",
                     )
                   ) {
-                    setState(initial);
-                    setGoal("");
-                    setDraft("");
+                    if(await setState(initial)){setGoal("");setDraft("");}
                   }
                 }}
               >
