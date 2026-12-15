@@ -19,6 +19,7 @@ import "./styles.css";
 import { AndroidUpdate } from "./workspace/AndroidUpdate";
 import { Agent } from "./workspace/Agent";
 import { ProfileForm } from "./workspace/ProfileForm";
+import { LearningLibrary } from "./workspace/LearningLibrary";
 import { Study } from "./workspace/Study";
 import { Access, Onboarding } from "./workspace/Access";
 import { useWorkspace, initial } from "./workspace/useWorkspace";
@@ -278,6 +279,7 @@ function App() {
                 <h2>Your next steps</h2>
                 {taskList}
               </section>
+              {!connected && <LearningLibrary compact onOpen={()=>setPage("Learn")}/>}
               <div className="hubdetails">
                 <section className="panel">
                   <div className="eyebrow">05 / RECENT UPDATES</div>
@@ -331,6 +333,8 @@ function App() {
               </button>
             </section>
           )}
+          {page === "Learn" && !connected && <LearningLibrary/>}
+          {page === "Learn" && connected && <p className="notice">The local learning library is available in demo mode only. Cloud library synchronization is not implemented.</p>}
           {page === "Learn" && (
             <Study state={state} busy={busy} onTask={(title)=>setState(s=>({...s,tasks:[...s.tasks,{id:crypto.randomUUID(),title,done:false}]}))}/>
           )}
